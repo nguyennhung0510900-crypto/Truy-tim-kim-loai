@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Show: Lãnh thổ Kim loại & Bảng Tuần Hoàn 118 Nguyên Tố</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#0B0F19',
+                        cardbg: '#111827',
+                        panelbg: '#1F2937'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0b0f19; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+
+        /* Group Colors */
+        .type-metal-a { background: linear-gradient(135deg, rgba(37, 99, 235, 0.6), rgba(29, 78, 216, 0.8)); border-color: #60a5fa; }
+        .type-metal-b { background: linear-gradient(135deg, rgba(202, 138, 4, 0.6), rgba(161, 98, 7, 0.8)); border-color: #facc15; }
+        .type-nonmetal { background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(5, 150, 105, 0.4)); border-color: #34d399; opacity: 0.65; }
+        .type-metalloid { background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(126, 34, 206, 0.4)); border-color: #c084fc; opacity: 0.75; }
+        .type-noble { background: linear-gradient(135deg, rgba(236, 72, 153, 0.3), rgba(190, 24, 93, 0.4)); border-color: #f472b6; opacity: 0.65; }
+        .type-lanthanide { background: linear-gradient(135deg, rgba(217, 70, 239, 0.3), rgba(192, 38, 211, 0.4)); border-color: #e879f9; opacity: 0.8; }
+        .type-actinide { background: linear-gradient(135deg, rgba(244, 63, 94, 0.3), rgba(225, 29, 72, 0.4)); border-color: #fb7185; opacity: 0.8; }
+
+        /* Highlight effects */
+        .highlight-a { box-shadow: 0 0 15px #60a5fa; border: 2px solid #60a5fa !important; transform: scale(1.05); z-index: 10; }
+        .highlight-b { box-shadow: 0 0 15px #facc15; border: 2px solid #facc15 !important; transform: scale(1.05); z-index: 10; }
+        .target-pulse { animation: pulseTarget 1.5s infinite; }
+
+        @keyframes pulseTarget {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        /* Periodic Table Grid Layout */
+        .ptable-grid {
+            display: grid;
+            /* 1 cột cho số Chu kỳ + 18 cột nguyên tố */
+            grid-template-columns: 24px repeat(18, minmax(0, 1fr));
+            /* 1 hàng tên Nhóm + 7 hàng Chu kỳ + 1 hàng trống hẹp + 2 hàng Lantan/Actini */
+            grid-template-rows: 26px repeat(7, minmax(0, 1fr)) 12px repeat(2, minmax(0, 1fr));
+            gap: 3px;
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* Periodic Table Cell Styling */
+        .pt-cell {
+            aspect-ratio: 0.82;
+            border-radius: 5px;
+            padding: 1px 2px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .pt-cell:hover {
+            transform: translateY(-2px) scale(1.08);
+            z-index: 20;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            border-color: rgba(255,255,255,0.6);
+        }
+    </style>
+</head>
+<body class="bg-darkbg text-gray-100 min-h-screen flex flex-col justify-between selection:bg-blue-500 selection:text-white">
+
+    <!-- HEADER & SCOREBOARD -->
+    <header class="bg-cardbg/80 backdrop-blur border-b border-gray-800 sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid fa-atom text-white text-xl animate-spin" style="animation-duration: 12s;"></i>
+                </div>
+                <div>
+                    <h1 class="font-black text-lg md:text-xl bg-gradient-to-r from-blue-400 via-purple-300 to-amber-400 bg-clip-text text-transparent">
+                        LÃNH THỔ KIM LOẠI
+                    </h1>
+                    <p class="text-xs text-gray-400">Game Show Bảng Tuần Hoàn 118 Nguyên Tố</p>
+                </div>
+            </div>
+
+            <!-- Scoreboards -->
+            <div class="flex items-center space-x-6">
+                <!-- Đội 1 -->
+                <div class="bg-panelbg border border-blue-500/30 rounded-xl px-4 py-1.5 flex items-center space-x-3 shadow-inner">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold text-blue-400 tracking-wider">Đội 1 (Nhóm A)</span>
+                        <div id="score1" class="text-xl font-black text-blue-300">0</div>
+                    </div>
+                    <div class="flex space-x-1">
+                        <button onclick="adjustScore(1, 10)" class="w-6 h-6 bg-blue-600/40 hover:bg-blue-600 text-blue-200 rounded text-xs font-bold transition">+</button>
+                        <button onclick="adjustScore(1, -5)" class="w-6 h-6 bg-red-600/40 hover:bg-red-600 text-red-200 rounded text-xs font-bold transition">-</button>
+                    </div>
+                </div>
+
+                <!-- Đội 2 -->
+                <div class="bg-panelbg border border-amber-500/30 rounded-xl px-4 py-1.5 flex items-center space-x-3 shadow-inner">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold text-amber-400 tracking-wider">Đội 2 (Nhóm B)</span>
+                        <div id="score2" class="text-xl font-black text-amber-300">0</div>
+                    </div>
+                    <div class="flex space-x-1">
+                        <button onclick="adjustScore(2, 10)" class="w-6 h-6 bg-amber-600/40 hover:bg-amber-600 text-amber-200 rounded text-xs font-bold transition">+</button>
+                        <button onclick="adjustScore(2, -5)" class="w-6 h-6 bg-red-600/40 hover:bg-red-600 text-red-200 rounded text-xs font-bold transition">-</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs & Sound Control -->
+            <div class="flex items-center space-x-2">
+                <button onclick="switchTab('explore')" id="tab-explore" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-map"></i> <span>Khám Phá Bản Đồ</span>
+                </button>
+                <button onclick="switchTab('minigame')" id="tab-minigame" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-panelbg hover:bg-gray-700 text-gray-300 transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-gamepad"></i> <span>Thử Thách & Game</span>
+                </button>
+                <button onclick="toggleSound()" id="sound-btn" class="w-9 h-9 rounded-lg bg-panelbg hover:bg-gray-700 text-gray-300 flex items-center justify-center transition" title="Bật/Tắt âm thanh">
+                    <i class="fa-solid fa-volume-high" id="sound-icon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 flex flex-col">
+
+        <!-- TAB 1: KHÁM PHÁ BẢN ĐỒ & TƯƠNG TÁC BẢNG TUẦN HOÀN -->
+        <div id="content-explore" class="space-y-4">
+            <!-- Control Toolbar for Periodic Table -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-cardbg p-3 rounded-xl border border-gray-800">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="text-gray-400 font-medium">Bật nổi bật:</span>
+                    <button onclick="highlightGroupType('metal-a')" class="px-3 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-300 hover:bg-blue-600/40 transition font-semibold">
+                        <i class="fa-solid fa-shield mr-1"></i> Kim Loại Nhóm A
+                    </button>
+                    <button onclick="highlightGroupType('metal-b')" class="px-3 py-1.5 rounded-lg bg-amber-600/20 border border-amber-500/40 text-amber-300 hover:bg-amber-600/40 transition font-semibold">
+                        <i class="fa-solid fa-crown mr-1"></i> Kim Loại Nhóm B (Chuyển tiếp)
+                    </button>
+                    <button onclick="clearHighlights()" class="px-3 py-1.5 rounded-lg bg-gray-700/50 hover:bg-gray-700 text-gray-300 transition">
+                        Xóa nổi bật
+                    </button>
+                </div>
+                <div class="text-xs text-emerald-400 font-semibold bg-emerald-950/40 border border-emerald-800/50 px-3 py-1 rounded-lg">
+                    <i class="fa-solid fa-circle-info mr-1"></i> Nhấp vào bất kỳ ô nguyên tố nào để xem thông tin chi tiết!
+                </div>
+            </div>
+
+            <!-- Legend Bar -->
+            <div class="w-full flex flex-wrap justify-between items-center text-[11px] px-1 text-gray-400">
+                <div class="flex flex-wrap items-center space-x-4">
+                    <span class="flex items-center"><span class="w-3 h-3 rounded bg-blue-600 inline-block mr-1"></span> Nhóm A (Kiềm, Kiềm Thổ, Nhóm chính)</span>
+                    <span class="flex items-center"><span class="w-3 h-3 rounded bg-amber-600 inline-block mr-1"></span> Nhóm B (Chuyển tiếp d-block)</span>
+                    <span class="flex items-center"><span class="w-3 h-3 rounded bg-emerald-700 inline-block mr-1"></span> Phi kim</span>
+                    <span class="flex items-center"><span class="w-3 h-3 rounded bg-purple-700 inline-block mr-1"></span> Á kim</span>
+                    <span class="flex items-center"><span class="w-3 h-3 rounded bg-fuchsia-600 inline-block mr-1"></span> Lantan / Actini</span>
+                </div>
+                <div class="text-gray-400 font-mono">118 Nguyên Tố</div>
+            </div>
+
+            <!-- Periodic Table Layout Container -->
+            <div class="bg-cardbg border border-gray-800 rounded-2xl p-3 md:p-4 shadow-xl overflow-x-auto">
+                <div id="ptable-container" class="ptable-grid min-w-[900px]">
+                    <!-- JavaScript dynamically injects Groups header, Periods labels, and 118 Elements -->
+                </div>
+            </div>
+
+            <!-- Selected Element Inspector Panel -->
+            <div id="inspector-panel" class="bg-gradient-to-r from-cardbg to-panelbg border border-blue-500/30 rounded-2xl p-5 shadow-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="flex items-center space-x-4">
+                    <div id="insp-badge" class="w-16 h-16 rounded-xl bg-blue-600/30 border-2 border-blue-400 flex flex-col items-center justify-center shadow-lg">
+                        <span id="insp-z" class="text-[10px] text-blue-300 font-mono">Z = 1</span>
+                        <span id="insp-sym" class="text-2xl font-black text-white">H</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <h3 id="insp-name" class="text-lg font-bold text-white">Hydrogen (Hiđrô)</h3>
+                            <span id="insp-group-tag" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-900/60 text-emerald-300 border border-emerald-700">Phi kim</span>
+                        </div>
+                        <p id="insp-coords" class="text-xs text-blue-400 font-medium mt-0.5">Chu kỳ 1 • Nhóm IA</p>
+                        <p id="insp-config" class="text-xs text-gray-300 font-mono mt-1">Cấu hình e: 1s¹</p>
+                    </div>
+                </div>
+                <div class="bg-darkbg/60 border border-gray-800 rounded-xl p-3 max-w-lg w-full md:w-auto flex-1">
+                    <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider block mb-1">Ứng dụng thực tế & Tính chất:</span>
+                    <p id="insp-desc" class="text-xs text-gray-300 leading-relaxed">Phi kim nhẹ nhất, cháy tạo ra nước, nhiên liệu xanh tương lai.</p>
+                </div>
+                <button onclick="speakElement()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition flex items-center space-x-2 shadow-lg shadow-blue-600/30 shrink-0">
+                    <i class="fa-solid fa-volume-high"></i> <span>Đọc Thông Tin</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 2: THỬ THÁCH VÀ GAME SHOW -->
+        <div id="content-minigame" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Vòng 1 & 2 Card -->
+                <div class="bg-cardbg border border-gray-800 rounded-2xl p-5 flex flex-col justify-between shadow-xl hover:border-blue-500/50 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">Vòng 1 & 2</span>
+                            <span class="text-xs text-gray-400 font-mono">Phản Xạ Siêu Tốc</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-2">Phân Loại Nhóm A hay B</h3>
+                        <p class="text-xs text-gray-400 mb-4">Nhận diện nhanh thẻ nguyên tố ngẫu nhiên thuộc nhóm Kim loại A hay B.</p>
+                    </div>
+                    <button onclick="startFlashcardGame()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-xs transition shadow-lg shadow-blue-500/20">
+                        <i class="fa-solid fa-play mr-1.5"></i> Bắt Đầu Vòng Phản Xạ
+                    </button>
+                </div>
+
+                <!-- Vòng 3 Card -->
+                <div class="bg-cardbg border border-gray-800 rounded-2xl p-5 flex flex-col justify-between shadow-xl hover:border-purple-500/50 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">Vòng 3</span>
+                            <span class="text-xs text-gray-400 font-mono">Truy Tìm Tọa Độ</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-2">Giải Mã Mật Mã Tọa Độ</h3>
+                        <p class="text-xs text-gray-400 mb-4">Đọc gợi ý ô số, chu kỳ và nhóm, học sinh bấm trực tiếp vào ô tương ứng trên bản đồ.</p>
+                    </div>
+                    <button onclick="startRiddleGame()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-semibold text-xs transition shadow-lg shadow-purple-500/20">
+                        <i class="fa-solid fa-bullseye mr-1.5"></i> Bắt Đầu Thử Thách Mật Mã
+                    </button>
+                </div>
+
+                <!-- Vòng 4 Card -->
+                <div class="bg-cardbg border border-gray-800 rounded-2xl p-5 flex flex-col justify-between shadow-xl hover:border-amber-500/50 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Vòng 4</span>
+                            <span class="text-xs text-gray-400 font-mono">Vỏ Bọc Hoàn Hảo</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-2">Ứng Dụng Thực Tế & Tọa Độ</h3>
+                        <p class="text-xs text-gray-400 mb-4">Đoán kim loại từ hình ảnh ứng dụng đời sống (máy bay, cầu sắt, trang sức).</p>
+                    </div>
+                    <button onclick="startAppGame()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-semibold text-xs transition shadow-lg shadow-amber-500/20">
+                        <i class="fa-solid fa-puzzle-piece mr-1.5"></i> Thử Thách Vòng Ứng Dụng
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Challenge Arena Box -->
+            <div id="challenge-arena" class="hidden bg-cardbg border border-gray-800 rounded-2xl p-6 shadow-2xl space-y-4">
+                <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                    <h4 id="arena-title" class="font-bold text-sm text-blue-400">Đấu Trường Thử Thách</h4>
+                    <button onclick="closeChallengeArena()" class="text-gray-400 hover:text-white text-xs"><i class="fa-solid fa-xmark text-base"></i></button>
+                </div>
+                <div id="arena-body" class="py-4 text-center space-y-4">
+                    <!-- Dynamic challenge content injected here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- CUSTOM MODAL BOX (No alert/confirm) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-cardbg border border-gray-700 rounded-2xl p-6 max-w-md w-full shadow-2xl text-center space-y-4 animate-in fade-in zoom-in duration-200">
+            <div id="modal-icon" class="w-14 h-14 rounded-2xl bg-blue-600/20 text-blue-400 mx-auto flex items-center justify-center text-2xl border border-blue-500/30">
+                <i class="fa-solid fa-award"></i>
+            </div>
+            <h3 id="modal-title" class="text-lg font-bold text-white">Thông Báo Game</h3>
+            <p id="modal-desc" class="text-xs text-gray-300 leading-relaxed">Nội dung thông báo chi tiết kết quả thử thách...</p>
+            <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition shadow-lg">
+                Tiếp Tục
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Scores
+        let scoreTeam1 = 0;
+        let scoreTeam2 = 0;
+        let soundEnabled = true;
+
+        function adjustScore(team, amount) {
+            if (team === 1) {
+                scoreTeam1 = Math.max(0, scoreTeam1 + amount);
+                document.getElementById('score1').innerText = scoreTeam1;
+            } else {
+                scoreTeam2 = Math.max(0, scoreTeam2 + amount);
+                document.getElementById('score2').innerText = scoreTeam2;
+            }
+            playSound('score');
+        }
+
+        // Web Audio API Synthesizer for Sound Feedback
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            if (!soundEnabled) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(300, now + 0.08);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } else if (type === 'score') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.setValueAtTime(554.37, now + 0.1);
+                osc.frequency.setValueAtTime(659.25, now + 0.2);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === 'success') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.12); // E5
+                osc.frequency.setValueAtTime(783.99, now + 0.24); // G5
+                osc.frequency.setValueAtTime(1046.50, now + 0.36); // C6
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.6);
+                osc.start(now);
+                osc.stop(now + 0.6);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.className = soundEnabled ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark text-red-400";
+        }
+
+        // Rich descriptive data for elements
+        const richData = {
+            1: { eConfig: "1s¹", desc: "Phi kim nhẹ nhất, cháy tạo ra nước, nhiên liệu xanh tương lai." },
+            2: { eConfig: "1s²", desc: "Khí hiếm nhẹ hơn không khí, bơm khinh khí cầu." },
+            3: { eConfig: "[He] 2s¹", desc: "Kim loại kiềm nhẹ nhất, chế tạo pin Lithium-ion cho điện thoại & xe điện." },
+            4: { eConfig: "[He] 2s²", desc: "Kim loại kiềm thổ cứng nhẹ, hợp kim chế tạo cửa sổ tia X và vệ tinh." },
+            5: { eConfig: "[He] 2s² 2p¹", desc: "Á kim dùng chế tạo thủy tinh chịu nhiệt Borosilicate." },
+            6: { eConfig: "[He] 2s² 2p²", desc: "Cơ sở của sự sống hữu cơ, tồn tại dưới dạng kim cương và than chì." },
+            7: { eConfig: "[He] 2s² 2p³", desc: "Chiếm 78% thể tích khí quyển Trái Đất." },
+            8: { eConfig: "[He] 2s² 2p⁴", desc: "Duy trì sự sống và sự cháy." },
+            9: { eConfig: "[He] 2s² 2p⁵", desc: "Phi kim hoạt động hóa học mạnh nhất." },
+            10: { eConfig: "[He] 2s² 2p⁶", desc: "Khí hiếm phát sáng màu đỏ cam trong đèn quảng cáo." },
+            11: { eConfig: "[Ne] 3s¹", desc: "Kim loại kiềm mềm, phản ứng mãnh liệt với nước. Tạo muối ăn NaCl." },
+            12: { eConfig: "[Ne] 3s²", desc: "Kim loại kiềm thổ, hợp kim siêu nhẹ làm vỏ máy bay, laptop, pháo sáng." },
+            13: { eConfig: "[Ne] 3s² 3p¹", desc: "Kim loại Nhóm A dẫn điện/nhiệt tốt, chế tạo vỏ máy bay, cửa nhôm, lon nước." },
+            14: { eConfig: "[Ne] 3s² 3p²", desc: "Trái tim của thung lũng Silicon, sản xuất vi chip bán dẫn." },
+            15: { eConfig: "[Ne] 3s² 3p³", desc: "Nguyên tố làm đầu que diêm, phân bón hóa học." },
+            16: { eConfig: "[Ne] 3s² 3p⁴", desc: "Chất rắn màu vàng, dùng lưu hóa cao su và sản xuất axit sulfuric." },
+            17: { eConfig: "[Ne] 3s² 3p⁵", desc: "Khí độc màu vàng lục, dùng khử trùng nước sinh hoạt." },
+            18: { eConfig: "[Ne] 3s² 3p⁶", desc: "Khí hiếm bơm trong bóng đèn dây tóc để bảo vệ dây vônfram." },
+            19: { eConfig: "[Ar] 4s¹", desc: "Kim loại kiềm quan trọng cho sự sống, thành phần chính phân bón NPK." },
+            20: { eConfig: "[Ar] 4s²", desc: "Kim loại kiềm thổ cấu tạo nên xương, răng và đá vôi CaCO3." },
+            21: { eConfig: "[Ar] 3d¹ 4s²", desc: "Kim loại chuyển tiếp Nhóm B, làm hợp kim gậy đánh golf nhẹ." },
+            22: { eConfig: "[Ar] 3d² 4s²", desc: "Kim loại Nhóm B siêu bền, chống ăn mòn, làm xương nhân tạo & tàu vũ trụ." },
+            23: { eConfig: "[Ar] 3d³ 4s²", desc: "Kim loại tăng độ cứng cho thép gia công cơ khí." },
+            24: { eConfig: "[Ar] 3d⁵ 4s¹", desc: "Kim loại cứng nhất, mạ bóng bảo vệ kim loại chống gỉ." },
+            25: { eConfig: "[Ar] 3d⁵ 4s²", desc: "Kim loại chuyển tiếp làm tăng độ dẻo dai cho thép rail đường sắt." },
+            26: { eConfig: "[Ar] 3d⁶ 4s²", desc: "Kim loại chuyển tiếp Nhóm B phổ biến nhất, cốt lõi xây dựng, khung cầu, đinh sắt." },
+            27: { eConfig: "[Ar] 3d⁷ 4s²", desc: "Tạo màu xanh lam thẫm rực rỡ cho gốm sứ và hợp kim siêu bền." },
+            28: { eConfig: "[Ar] 3d⁸ 4s²", desc: "Dùng đúc tiền xu và hợp kim chống gỉ inox." },
+            29: { eConfig: "[Ar] 3d¹⁰ 4s¹", desc: "Kim loại Nhóm IB dẻo, dẫn điện cực tốt, làm lõi dây điện và ống dẫn nước." },
+            30: { eConfig: "[Ar] 3d¹⁰ 4s²", desc: "Mạ tôn chống gỉ, hợp kim đồng thau." },
+            31: { eConfig: "[Ar] 3d¹⁰ 4s² 4p¹", desc: "Kim loại nhóm A tan chảy ngay trên bàn tay người (chảy ở 29.7°C)." },
+            35: { eConfig: "[Ar] 3d¹⁰ 4s² 4p⁵", desc: "Phi kim duy nhất ở dạng chất lỏng màu đỏ nâu ở nhiệt độ phòng." },
+            47: { eConfig: "[Kr] 4d¹⁰ 5s¹", desc: "Kim loại dẫn điện và dẫn nhiệt TỐT NHẤT trong tất cả kim loại, làm trang sức quý." },
+            50: { eConfig: "[Kr] 4d¹⁰ 5s² 5p²", desc: "Kim loại Nhóm A tráng hộp mứt, lon đồ hộp chống độc hại." },
+            78: { eConfig: "[Xe] 4f¹⁴ 5d⁹ 6s¹", desc: "Kim loại quý trơ hóa học, làm trang sức đắt tiền và chất xúc tác ô tô." },
+            79: { eConfig: "[Xe] 4f¹⁴ 5d¹⁰ 6s¹", desc: "Kim loại quý Nhóm IB màu vàng dẻo nhất, không bị oxi hóa trong tự nhiên." },
+            80: { eConfig: "[Xe] 4f¹⁴ 5d¹⁰ 6s²", desc: "Kim loại DUY NHẤT ở dạng LỎNG ở nhiệt độ thường, dùng trong nhiệt kế y tế." },
+            82: { eConfig: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²", desc: "Kim loại nặng Nhóm A có khả năng cản tia X và tia phóng xạ." }
+        };
+
+        const groupNames = {
+            1: "IA", 2: "IIA", 3: "IIIB", 4: "IVB", 5: "VB", 6: "VIB", 7: "VIIB", 
+            8: "VIIIB", 9: "VIIIB", 10: "VIIIB", 11: "IB", 12: "IIB", 
+            13: "IIIA", 14: "IVA", 15: "VA", 16: "VIA", 17: "VIIA", 18: "VIIIA"
+        };
+
+        const allElementsRaw = [
+            ["H", "Hydrogen", "nonmetal"], ["He", "Helium", "noble"],
+            ["Li", "Lithium", "metal-a"], ["Be", "Beryllium", "metal-a"], ["B", "Boron", "metalloid"], ["C", "Carbon", "nonmetal"], ["N", "Nitrogen", "nonmetal"], ["O", "Oxygen", "nonmetal"], ["F", "Fluorine", "nonmetal"], ["Ne", "Neon", "noble"],
+            ["Na", "Sodium", "metal-a"], ["Mg", "Magnesium", "metal-a"], ["Al", "Aluminium", "metal-a"], ["Si", "Silicon", "metalloid"], ["P", "Phosphorus", "nonmetal"], ["S", "Sulfur", "nonmetal"], ["Cl", "Chlorine", "nonmetal"], ["Ar", "Argon", "noble"],
+            ["K", "Potassium", "metal-a"], ["Ca", "Calcium", "metal-a"], ["Sc", "Scandium", "metal-b"], ["Ti", "Titanium", "metal-b"], ["V", "Vanadium", "metal-b"], ["Cr", "Chromium", "metal-b"], ["Mn", "Manganese", "metal-b"], ["Fe", "Iron", "metal-b"], ["Co", "Cobalt", "metal-b"], ["Ni", "Nickel", "metal-b"], ["Cu", "Copper", "metal-b"], ["Zn", "Zinc", "metal-b"], ["Ga", "Gallium", "metal-a"], ["Ge", "Germanium", "metalloid"], ["As", "Arsenic", "metalloid"], ["Se", "Selenium", "nonmetal"], ["Br", "Bromine", "nonmetal"], ["Kr", "Krypton", "noble"],
+            ["Rb", "Rubidium", "metal-a"], ["Sr", "Strontium", "metal-a"], ["Y", "Yttrium", "metal-b"], ["Zr", "Zirconium", "metal-b"], ["Nb", "Niobium", "metal-b"], ["Mo", "Molybdenum", "metal-b"], ["Tc", "Technetium", "metal-b"], ["Ru", "Ruthenium", "metal-b"], ["Rh", "Rhodium", "metal-b"], ["Pd", "Palladium", "metal-b"], ["Ag", "Silver", "metal-b"], ["Cd", "Cadmium", "metal-b"], ["In", "Indium", "metal-a"], ["Sn", "Tin", "metal-a"], ["Sb", "Antimony", "metalloid"], ["Te", "Tellurium", "metalloid"], ["I", "Iodine", "nonmetal"], ["Xe", "Xenon", "noble"],
+            ["Cs", "Caesium", "metal-a"], ["Ba", "Barium", "metal-a"], 
+            ["La", "Lanthanum", "lanthanide"], ["Ce", "Cerium", "lanthanide"], ["Pr", "Praseodymium", "lanthanide"], ["Nd", "Neodymium", "lanthanide"], ["Pm", "Promethium", "lanthanide"], ["Sm", "Samarium", "lanthanide"], ["Eu", "Europium", "lanthanide"], ["Gd", "Gadolinium", "lanthanide"], ["Tb", "Terbium", "lanthanide"], ["Dy", "Dysprosium", "lanthanide"], ["Ho", "Holmium", "lanthanide"], ["Er", "Erbium", "lanthanide"], ["Tm", "Thulium", "lanthanide"], ["Yb", "Ytterbium", "lanthanide"], ["Lu", "Lutetium", "lanthanide"],
+            ["Hf", "Hafnium", "metal-b"], ["Ta", "Tantalum", "metal-b"], ["W", "Tungsten", "metal-b"], ["Re", "Rhenium", "metal-b"], ["Os", "Osmium", "metal-b"], ["Ir", "Iridium", "metal-b"], ["Pt", "Platinum", "metal-b"], ["Au", "Gold", "metal-b"], ["Hg", "Mercury", "metal-b"], ["Tl", "Thallium", "metal-a"], ["Pb", "Lead", "metal-a"], ["Bi", "Bismuth", "metal-a"], ["Po", "Polonium", "metalloid"], ["At", "Astatine", "metalloid"], ["Rn", "Radon", "noble"],
+            ["Fr", "Francium", "metal-a"], ["Ra", "Radium", "metal-a"], 
+            ["Ac", "Actinium", "actinide"], ["Th", "Thorium", "actinide"], ["Pa", "Protactinium", "actinide"], ["U", "Uranium", "actinide"], ["Np", "Neptunium", "actinide"], ["Pu", "Plutonium", "actinide"], ["Am", "Americium", "actinide"], ["Cm", "Curium", "actinide"], ["Bk", "Berkelium", "actinide"], ["Cf", "Californium", "actinide"], ["Es", "Einsteinium", "actinide"], ["Fm", "Fermium", "actinide"], ["Md", "Mendelevium", "actinide"], ["No", "Nobelium", "actinide"], ["Lr", "Lawrencium", "actinide"],
+            ["Rf", "Rutherfordium", "metal-b"], ["Db", "Dubnium", "metal-b"], ["Sg", "Seaborgium", "metal-b"], ["Bh", "Bohrium", "metal-b"], ["Hs", "Hassium", "metal-b"], ["Mt", "Meitnerium", "metal-b"], ["Ds", "Darmstadtium", "metal-b"], ["Rg", "Roentgenium", "metal-b"], ["Cn", "Copernicium", "metal-b"], ["Nh", "Nihonium", "metal-a"], ["Fl", "Flerovium", "metal-a"], ["Mc", "Moscovium", "metal-a"], ["Lv", "Livermorium", "metal-a"], ["Ts", "Tennessine", "nonmetal"], ["Og", "Oganesson", "noble"]
+        ];
+
+        let elementDatabase = {};
+        let activeSelectedZ = 11; // Default to Sodium (Na)
+
+        // Build 118 elements coordinates
+        allElementsRaw.forEach((el, index) => {
+            const z = index + 1;
+            let p = 1, col = 1, r = 2; // r=2 vì hàng 1 dùng cho tên Nhóm
+            if (z <= 2) { p = 1; col = z === 1 ? 1 : 18; r = 2; }
+            else if (z <= 10) { p = 2; col = z <= 4 ? z - 2 : z + 8; r = 3; }
+            else if (z <= 18) { p = 3; col = z <= 12 ? z - 10 : z; r = 4; }
+            else if (z <= 36) { p = 4; col = z - 18; r = 5; }
+            else if (z <= 54) { p = 5; col = z - 36; r = 6; }
+            else if (z <= 86) { 
+                p = 6; 
+                if (z <= 56) { col = z - 54; r = 7; }
+                else if (z >= 57 && z <= 71) { col = z - 53; r = 10; } // Họ Lantan
+                else { col = z - 68; r = 7; }
+            }
+            else if (z <= 118) {
+                p = 7;
+                if (z <= 88) { col = z - 86; r = 8; }
+                else if (z >= 89 && z <= 103) { col = z - 85; r = 11; } // Họ Actini
+                else { col = z - 100; r = 8; }
+            }
+
+            const group = (col >= 1 && col <= 18) ? groupNames[col] : "IIIB";
+            let groupType = "B";
+            if (col === 1 || col === 2 || (col >= 13 && col <= 18)) groupType = "A";
+            
+            const cssCol = col + 1; // +1 do cột đầu ghi số chu kỳ
+
+            elementDatabase[z] = {
+                z: z, sym: el[0], name: el[1], type: el[2],
+                period: p, group: group, groupType: groupType,
+                row: r, col: cssCol,
+                eConfig: richData[z] ? richData[z].eConfig : `[Noble Gas] Cấu hình z=${z}`,
+                desc: richData[z] ? richData[z].desc : `Nguyên tố hóa học số hiệu ${z}, tính chất đặc trưng trong bảng tuần hoàn.`
+            };
+        });
+
+        // Initialize Periodic Table UI
+        function buildPeriodicTable() {
+            const container = document.getElementById('ptable-container');
+            container.innerHTML = '';
+
+            // Render Tên Nhóm (Hàng 1)
+            for (let c = 1; c <= 18; c++) {
+                const header = document.createElement('div');
+                header.style.gridRow = 1;
+                header.style.gridColumn = c + 1;
+                header.className = 'text-center text-[10px] font-bold text-gray-400 self-end pb-1';
+                header.innerText = groupNames[c];
+                container.appendChild(header);
+            }
+
+            // Render Số Chu kỳ (Cột 1)
+            for (let r = 1; r <= 7; r++) {
+                const label = document.createElement('div');
+                label.style.gridRow = r + 1;
+                label.style.gridColumn = 1;
+                label.className = 'text-right pr-2 text-[10px] font-bold text-gray-400 self-center';
+                label.innerText = r;
+                container.appendChild(label);
+            }
+
+            // Dấu sao chèn Lantan & Actini
+            const insertionPoint = document.createElement('div');
+            insertionPoint.style.gridRow = '7 / span 2';
+            insertionPoint.style.gridColumn = '4';
+            insertionPoint.className = 'flex flex-col items-center justify-center opacity-40 pointer-events-none mt-1';
+            insertionPoint.innerHTML = `<span class="text-[9px] text-fuchsia-400 font-bold">*</span><span class="text-[9px] text-fuchsia-400 font-bold">**</span>`;
+            container.appendChild(insertionPoint);
+
+            // Render 118 Nguyên tố
+            Object.values(elementDatabase).forEach(elem => {
+                const cell = document.createElement('div');
+                cell.style.gridRow = elem.row;
+                cell.style.gridColumn = elem.col;
+                cell.className = `pt-cell type-${elem.type}`;
+                cell.dataset.z = elem.z;
+                cell.dataset.groupType = elem.groupType;
+                cell.id = `cell-${elem.z}`;
+
+                let groupText = elem.group;
+                if (elem.type === 'lanthanide') groupText = 'Lantan *';
+                if (elem.type === 'actinide') groupText = 'Actini **';
+
+                cell.innerHTML = `
+                    <span class="text-[8px] text-gray-300 font-mono self-start">${elem.z}</span>
+                    <span class="font-black text-xs md:text-sm leading-none my-0.5">${elem.sym}</span>
+                    <span class="text-[7px] opacity-80 truncate max-w-full font-semibold">${groupText}</span>
+                `;
+
+                cell.onclick = () => handleElementCellClick(elem);
+                container.appendChild(cell);
+            });
+
+            updateInspector(11); // Select Sodium initially
+        }
+
+        function handleElementCellClick(elem) {
+            playSound('click');
+            activeSelectedZ = elem.z;
+            updateInspector(elem.z);
+
+            // Check if active mini-game is waiting for cell click (Riddle game)
+            if (window.activeRiddleTarget && window.activeRiddleTarget === elem.z) {
+                handleRiddleSuccess();
+            }
+        }
+
+        function updateInspector(z) {
+            const elem = elementDatabase[z];
+            if (!elem) return;
+
+            document.getElementById('insp-z').innerText = `Z = ${elem.z}`;
+            document.getElementById('insp-sym').innerText = elem.sym;
+            document.getElementById('insp-name').innerText = `${elem.name} (${elem.sym})`;
+            document.getElementById('insp-coords').innerText = `Chu kỳ ${elem.period} • Nhóm ${elem.group} (${elem.groupType === 'A' ? 'Nhóm A' : 'Nhóm B'})`;
+            document.getElementById('insp-config').innerText = `Cấu hình e: ${elem.eConfig}`;
+            document.getElementById('insp-desc').innerText = elem.desc;
+
+            const tag = document.getElementById('insp-group-tag');
+            if (elem.type.includes('metal')) {
+                tag.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-blue-900/60 text-blue-300 border border-blue-700";
+                tag.innerText = elem.groupType === 'A' ? "Kim Loại Nhóm A" : "Kim Loại Nhóm B (Chuyển tiếp)";
+            } else {
+                tag.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-900/60 text-emerald-300 border border-emerald-700";
+                tag.innerText = "Phi Kim / Khí Hiếm / Á Kim";
+            }
+        }
+
+        function speakElement() {
+            const elem = elementDatabase[activeSelectedZ];
+            if (!elem) return;
+            if ('speechSynthesis' in window) {
+                const text = `Nguyên tố ${elem.name}, ký hiệu ${elem.sym}, số hiệu nguyên tử ${elem.z}. Chu kỳ ${elem.period}, nhóm ${elem.group}. ${elem.desc}`;
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'vi-VN';
+                utterance.rate = 1.0;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Highlight Group Types
+        function highlightGroupType(type) {
+            clearHighlights();
+            const cells = document.querySelectorAll('.pt-cell');
+            cells.forEach(cell => {
+                const z = parseInt(cell.dataset.z);
+                const elem = elementDatabase[z];
+                if (type === 'metal-a' && elem.groupType === 'A' && elem.type.includes('metal')) {
+                    cell.classList.add('highlight-a');
+                } else if (type === 'metal-b' && elem.groupType === 'B') {
+                    cell.classList.add('highlight-b');
+                }
+            });
+            playSound('success');
+        }
+
+        function clearHighlights() {
+            document.querySelectorAll('.pt-cell').forEach(c => {
+                c.classList.remove('highlight-a', 'highlight-b', 'target-pulse');
+            });
+        }
+
+        // Tab Switcher
+        function switchTab(tab) {
+            playSound('click');
+            const exploreTab = document.getElementById('tab-explore');
+            const minigameTab = document.getElementById('tab-minigame');
+            const exploreContent = document.getElementById('content-explore');
+            const minigameContent = document.getElementById('content-minigame');
+
+            if (tab === 'explore') {
+                exploreTab.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow transition flex items-center space-x-1.5";
+                minigameTab.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-panelbg hover:bg-gray-700 text-gray-300 transition flex items-center space-x-1.5";
+                exploreContent.classList.remove('hidden');
+                minigameContent.classList.add('hidden');
+            } else {
+                minigameTab.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600 text-white shadow transition flex items-center space-x-1.5";
+                exploreTab.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-panelbg hover:bg-gray-700 text-gray-300 transition flex items-center space-x-1.5";
+                minigameContent.classList.remove('hidden');
+                exploreContent.classList.add('hidden');
+            }
+        }
+
+        // Mini-games handler
+        function startFlashcardGame() {
+            const arena = document.getElementById('challenge-arena');
+            const title = document.getElementById('arena-title');
+            const body = document.getElementById('arena-body');
+            arena.classList.remove('hidden');
+            title.innerText = "Vòng 1 & 2: Phản Xạ Nhóm A hay Nhóm B?";
+
+            const questions = [
+                { sym: "Na", name: "Natri (Sodium)", ans: "A", hint: "Kim loại kiềm mềm hoạt động mạnh" },
+                { sym: "Fe", name: "Sắt (Iron)", ans: "B", hint: "Kim loại chuyển tiếp cấu tạo cầu, đinh" },
+                { sym: "Ca", name: "Canxi (Calcium)", ans: "A", hint: "Kim loại kiềm thổ cấu tạo xương" },
+                { sym: "Cu", name: "Đồng (Copper)", ans: "B", hint: "Kim loại Nhóm IB dẫn điện tốt" },
+                { sym: "Al", name: "Nhôm (Aluminium)", ans: "A", hint: "Kim loại vỏ máy bay Nhóm IIIA" },
+                { sym: "Au", name: "Vàng (Gold)", ans: "B", hint: "Kim loại quý trang sức Nhóm IB" }
+            ];
+
+            let currentQ = 0;
+
+            function renderQ() {
+                if (currentQ >= questions.length) {
+                    body.innerHTML = `
+                        <div class="py-6 space-y-3">
+                            <i class="fa-solid fa-trophy text-4xl text-amber-400"></i>
+                            <h4 class="font-bold text-white text-base">Hoàn thành Vòng Phản Xạ!</h4>
+                            <p class="text-xs text-gray-400">Các đội đã hoàn thành xuất sắc các thẻ nguyên tố.</p>
+                            <button onclick="startFlashcardGame()" class="px-4 py-2 bg-blue-600 text-white text-xs rounded-xl font-semibold">Chơi Lại</button>
+                        </div>
+                    `;
+                    return;
+                }
+                const q = questions[currentQ];
+                body.innerHTML = `
+                    <div class="space-y-4">
+                        <span class="text-xs text-gray-400 font-mono">Câu hỏi ${currentQ + 1} / ${questions.length}</span>
+                        <div class="w-24 h-28 mx-auto bg-gradient-to-br from-blue-600/40 to-purple-600/40 border-2 border-blue-400 rounded-2xl flex flex-col items-center justify-center shadow-xl">
+                            <span class="text-3xl font-black text-white">${q.sym}</span>
+                            <span class="text-[10px] text-blue-200 mt-1">${q.name}</span>
+                        </div>
+                        <p class="text-xs text-gray-300 italic">"${q.hint}"</p>
+                        <div class="flex justify-center space-x-4 pt-2">
+                            <button onclick="checkFlashcardAns('${q.ans}', 'A')" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg">NHÓM A</button>
+                            <button onclick="checkFlashcardAns('${q.ans}', 'B')" class="px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shadow-lg">NHÓM B</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            window.checkFlashcardAns = function(correct, chosen) {
+                if (correct === chosen) {
+                    playSound('success');
+                    showModal("Chính xác!", `Thẻ nguyên tố thuộc <strong>Nhóm ${correct}</strong>! +10 điểm cho đội nhanh nhất.`, "success");
+                    adjustScore(1, 10);
+                } else {
+                    playSound('click');
+                    showModal("Chưa chính xác!", `Đáp án đúng phải là <strong>Nhóm ${correct}</strong>. Cơ hội cướp điểm cho đội bạn!`, "error");
+                }
+                currentQ++;
+                renderQ();
+            };
+
+            renderQ();
+            arena.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function startRiddleGame() {
+            const arena = document.getElementById('challenge-arena');
+            const title = document.getElementById('arena-title');
+            const body = document.getElementById('arena-body');
+            arena.classList.remove('hidden');
+            title.innerText = "Vòng 3: Truy Tìm Tọa Độ Trên Bản Đồ";
+
+            // Target Mg (z=12)
+            window.activeRiddleTarget = 12;
+            clearHighlights();
+            const targetCell = document.getElementById('cell-12');
+            if (targetCell) targetCell.classList.add('target-pulse');
+
+            body.innerHTML = `
+                <div class="space-y-4 max-w-lg mx-auto">
+                    <div class="bg-panelbg border border-purple-500/40 rounded-xl p-4 text-left space-y-2">
+                        <span class="text-[10px] uppercase font-bold text-purple-400 tracking-wider block">Mật mã thử thách:</span>
+                        <p class="text-sm font-bold text-white">"Tôi là kim loại ở Ô số 12, Chu kỳ 3, Nhóm IIA. Hãy tìm và click đúng ô của tôi trên Bảng tuần hoàn phía trên!"</p>
+                    </div>
+                    <p class="text-xs text-emerald-400 animate-pulse">💡 Hãy chuyển sang tab 'Khám Phá Bản Đồ' và bấm vào ô nguyên tố Mg (Ô số 12) để ghi điểm!</p>
+                </div>
+            `;
+            arena.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function handleRiddleSuccess() {
+            playSound('success');
+            showModal("Giải Mã Thành Công!", "Chúc mừng! Bạn đã tìm đúng tọa độ nguyên tố Magnesium (Mg) trên Bảng tuần hoàn! +15 điểm.", "success");
+            adjustScore(1, 15);
+            window.activeRiddleTarget = null;
+            clearHighlights();
+        }
+
+        function startAppGame() {
+            const arena = document.getElementById('challenge-arena');
+            const title = document.getElementById('arena-title');
+            const body = document.getElementById('arena-body');
+            arena.classList.remove('hidden');
+            title.innerText = "Vòng 4: Vỏ Bọc Hoàn Hảo (Ứng dụng thực tế)";
+
+            body.innerHTML = `
+                <div class="space-y-4 max-w-md mx-auto text-left">
+                    <div class="bg-panelbg border border-amber-500/30 rounded-xl p-4 space-y-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold">✈️</div>
+                            <div>
+                                <h5 class="font-bold text-sm text-white">Thử thách: Khung vỏ máy bay siêu nhẹ</h5>
+                                <p class="text-xs text-gray-400">Kim loại nào cấu tạo nên vỏ máy bay và có tọa độ Ô 13, Chu kỳ 3, Nhóm IIIA?</p>
+                            </div>
+                        </div>
+                        <div class="pt-2 flex justify-end space-x-2">
+                            <button onclick="showAppAnswer('Nhôm (Al) - Nhóm A', 13)" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded-lg transition">Xem Đáp Án</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            arena.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.showAppAnswer = function(ansText, z) {
+            playSound('success');
+            updateInspector(z);
+            showModal("Đáp Án Vòng 4", `Kim loại chính xác là: <strong>${ansText}</strong>.<br>Hệ thống đã tự động chọn ô nguyên tố tương ứng trên bản đồ cho bạn!`, "success");
+            adjustScore(2, 10);
+        };
+
+        function closeChallengeArena() {
+            document.getElementById('challenge-arena').classList.add('hidden');
+            clearHighlights();
+            window.activeRiddleTarget = null;
+        }
+
+        // Modal Helpers
+        function showModal(title, desc, type = 'award') {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerHTML = desc;
+            const icon = document.getElementById('modal-icon');
+            if (type === 'success') {
+                icon.className = "w-14 h-14 rounded-2xl bg-emerald-600/20 text-emerald-400 mx-auto flex items-center justify-center text-2xl border border-emerald-500/30";
+                icon.innerHTML = `<i class="fa-solid fa-check"></i>`;
+            } else {
+                icon.className = "w-14 h-14 rounded-2xl bg-amber-600/20 text-amber-400 mx-auto flex items-center justify-center text-2xl border border-amber-500/30";
+                icon.innerHTML = `<i class="fa-solid fa-award"></i>`;
+            }
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            buildPeriodicTable();
+        };
+    </script>
+</body>
+</html>
